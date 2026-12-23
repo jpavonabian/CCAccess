@@ -8,3 +8,5 @@ dist/
 *.zip
 graphify-out/
 .claude/
+result
+result-*

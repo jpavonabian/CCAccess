@@ -54,6 +54,37 @@ Si encuentras algo que no funciona bien con tu lector de pantalla, abre una [inc
 
 El ejecutable no está firmado, así que Windows SmartScreen puede mostrar un aviso la primera vez.
 
+## Instalación (NixOS / Nix)
+
+Funciona en Linux con Nix, con o sin flakes. El paquete lleva Qt y todas las dependencias, y activa la accesibilidad de Qt (AT-SPI) para Orca. Las contraseñas se guardan por el servicio de secretos del escritorio (GNOME Keyring, KeePassXC o KWallet), que debe estar en marcha. En un escritorio sin él, la app no podrá guardar la contraseña.
+
+**Con flakes**
+
+```sh
+nix run github:jpavonabian/CCAccess          # probar sin instalar
+nix profile install github:jpavonabian/CCAccess
+nix develop                                   # entorno de desarrollo con pytest y Radicale
+```
+
+Para añadirlo a tu configuración de NixOS, usa el flake como entrada y el paquete `ccaccess.packages.${system}.default`, o el overlay `ccaccess.overlays.default`, que añade `pkgs.ccaccess`.
+
+**Sin flakes**
+
+```sh
+git clone https://github.com/jpavonabian/CCAccess && cd CCAccess
+nix-build                # deja el programa en ./result/bin/ccaccess
+nix-env -if .            # o instalarlo en tu perfil
+nix-shell                # entorno de desarrollo
+```
+
+En `configuration.nix` sin flakes:
+
+```nix
+environment.systemPackages = [ (import /ruta/a/CCAccess { inherit pkgs; }) ];
+```
+
+La autoactualización integrada solo existe en Windows. En Nix se actualiza con `nix flake update` o con un nuevo `git pull`.
+
 ## Actualizaciones
 
 El `.exe` comprueba al arrancar si hay una versión nueva en GitHub y te lo ofrece. También puedes usar **Ayuda > Buscar actualizaciones**. La descarga se verifica con SHA-256 y la app se reinicia sola. Si la carpeta no es escribible, abre la página de descargas.
@@ -83,7 +114,7 @@ pip install -r requirements.txt
 python run_ccaccess.py
 ```
 
-En Linux y macOS usa `source .venv/bin/activate`. Esas plataformas no se han probado todavía.
+En Linux y macOS usa `source .venv/bin/activate`. En NixOS usa mejor `nix develop` o `nix-shell` (ver arriba), porque las ruedas de PySide6 no encuentran sus librerías del sistema. Los tests se ejecutan igual con `pytest`. macOS no se ha probado todavía.
 
 Tests:
 
